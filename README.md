@@ -30,5 +30,11 @@ jupyter notebook titanic_analysis.ipynb
 - [x] EDA 결과를 반영한 파생 변수 생성 (`IsChild`, `FamilySizeGroup`, `FarePerPerson`, `Pclass_Sex`)
 - [x] 범주형 인코딩 및 baseline 모델링 (LogisticRegression, RandomForest, GradientBoosting — 5-fold CV 비교)
 - [x] Feature importance로 중복 파생 변수 정리 후 재비교, GridSearchCV로 하이퍼파라미터 튜닝
-- [x] `submission.csv` 생성 (GradientBoosting, CV accuracy 0.843)
-- [ ] Kaggle 제출 및 리더보드 확인
+- [x] Kaggle 제출 및 리더보드 확인
+  - 1차 튜닝(GradientBoosting, `max_depth=4`, `n_estimators=200`): CV 0.843 → **LB 0.7488** — CV·LB 갭이 커서 과적합으로 판단
+  - 홀드아웃 검증 추가 + 보수적 그리드로 재튜닝(`max_depth=2`, `n_estimators=50`, `subsample=1.0`): CV 0.837 / 홀드아웃 0.793 → **LB 0.78229**로 개선
+
+## 배운 점
+
+- `GridSearchCV`의 `best_score_`는 여러 파라미터 조합 중 최고값을 고르는 과정에서 낙관적으로 부풀려질 수 있다. 작은 데이터셋(891행)에서는 특히 CV 점수와 실제 리더보드 점수 사이 갭이 커질 수 있으므로, 튜닝에 쓰지 않은 홀드아웃 세트로 별도 검증하는 게 도움이 된다.
+- 트리 모델은 깊이(`max_depth`)와 estimator 수를 줄이는 것만으로도 과적합을 크게 줄일 수 있었다.
