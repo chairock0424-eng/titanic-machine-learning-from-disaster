@@ -33,18 +33,22 @@ jupyter notebook titanic_analysis.ipynb
 - [x] Kaggle 제출 및 리더보드 확인
   - 1차 튜닝(GradientBoosting, `max_depth=4`, `n_estimators=200`): CV 0.843 → **LB 0.7488** — CV·LB 갭이 커서 과적합으로 판단
   - 홀드아웃 검증 추가 + 보수적 그리드로 재튜닝(`max_depth=2`, `n_estimators=50`, `subsample=1.0`): CV 0.837 / 홀드아웃 0.793 → **LB 0.78229**로 개선
-- [x] LogisticRegression / RandomForest / GradientBoosting 모두 동일하게 홀드아웃 검증
+  - LogisticRegression / RandomForest / GradientBoosting 모두 동일하게 홀드아웃(178개) 검증 → LogisticRegression(`C=0.1`)이 홀드아웃 0.8212로 최고, 최종 모델로 선택했지만 실제로는 **LB 0.77272**로 오히려 하락 — 단일 178개 홀드아웃의 노이즈(±3%p대)에 낚인 것으로 판단
+- [x] `TicketGroupSize`(동일 티켓 동승자 수), `Deck`(Cabin 첫 글자) 파생 변수 추가
+- [x] 단일 홀드아웃 대신 **Repeated Stratified 5-Fold x 5회(25번 평가)**로 튜닝 안정화 + `VotingClassifier`(soft voting) 앙상블 비교
 
-  | 모델 | Train-CV | 홀드아웃 | 갭 |
-  |---|---|---|---|
-  | LogisticRegression | 0.8287 | **0.8212** | 0.0075 |
-  | RandomForest | 0.8372 | 0.8101 | 0.0271 |
-  | GradientBoosting | 0.8371 | 0.7933 | 0.0438 |
+  | 모델 | Repeated CV 평균 | 표준편차 |
+  |---|---|---|
+  | LogisticRegression | 0.8251 | ±0.0267 |
+  | RandomForest | 0.8294 | ±0.0195 |
+  | GradientBoosting | 0.8316 | ±0.0212 |
+  | **VotingEnsemble** | **0.8328** | ±0.0213 |
 
-  CV만 보면 트리 계열이 근소 우위였지만 홀드아웃 기준으로는 LogisticRegression(`C=0.1`)이 가장 높고 갭도 가장 작아 최종 모델로 선택 (`submission.csv` 갱신)
+  VotingEnsemble이 가장 높아 최종 모델로 선택 (`submission.csv` 갱신). 표준편차가 다 ±0.02~0.03대라, 지난번 홀드아웃에서 봤던 "LogisticRegression이 확실히 낫다"는 차이는 이 노이즈 범위 안이었던 것으로 확인됨
 
 ## 배운 점
 
-- `GridSearchCV`의 `best_score_`는 여러 파라미터 조합 중 최고값을 고르는 과정에서 낙관적으로 부풀려질 수 있다. 작은 데이터셋(891행)에서는 특히 CV 점수와 실제 리더보드 점수 사이 갭이 커질 수 있으므로, 튜닝에 쓰지 않은 홀드아웃 세트로 별도 검증하는 게 도움이 된다.
+- `GridSearchCV`의 `best_score_`는 여러 파라미터 조합 중 최고값을 고르는 과정에서 낙관적으로 부풀려질 수 있다. 작은 데이터셋(891행)에서는 CV 점수와 실제 리더보드 점수 사이 갭이 커질 수 있다.
 - 트리 모델은 깊이(`max_depth`)와 estimator 수를 줄이는 것만으로도 과적합을 크게 줄일 수 있었다.
-- 이 데이터 규모(891행)에서는 단순한 LogisticRegression이 트리 앙상블보다 CV-홀드아웃 갭이 작고 일반화가 더 잘 됐다. 모델을 CV 점수만으로 고르지 말고 홀드아웃/실제 제출 결과까지 함께 봐야 한다.
+- **단일 80/20 홀드아웃(178개)으로 모델을 비교하는 건 위험하다.** 홀드아웃에서 가장 좋아 보였던 LogisticRegression이 실제 LB에서는 더 낮게 나왔다 — 표본이 작을수록 한 번의 분할 결과에 과도하게 의미를 부여하면 안 된다. Repeated CV처럼 여러 번 평가해서 평균과 표준편차를 함께 보는 게 훨씬 안정적이다.
+- 모델 간 성능 차이가 표준편차보다 작으면(예: 0.825 vs 0.832, std ±0.02~0.03) 그건 "더 나은 모델"이 아니라 노이즈일 수 있다는 걸 항상 의심해야 한다.
