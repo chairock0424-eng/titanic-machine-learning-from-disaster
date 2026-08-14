@@ -28,5 +28,7 @@ jupyter notebook titanic_analysis.ipynb
 - [x] 컬럼별 생존 분포 EDA (범주형 생존율, 연속형 분포 비교)
 - [x] 파생 변수 및 상호작용 탐색 (`Title`, `FamilySize`/`IsAlone`, `Pclass` x `Sex`, 상관관계 히트맵)
 - [x] EDA 결과를 반영한 파생 변수 생성 (`IsChild`, `FamilySizeGroup`, `FarePerPerson`, `Pclass_Sex`)
-- [ ] 인코딩 및 baseline 모델링
-- [ ] 모델 검증 및 제출
+- [x] 범주형 인코딩 및 baseline 모델링 (LogisticRegression, RandomForest, GradientBoosting — 5-fold CV 비교)
+- [x] Feature importance로 중복 파생 변수 정리 후 재비교, GridSearchCV로 하이퍼파라미터 튜닝
+- [x] `submission.csv` 생성 (GradientBoosting, CV accuracy 0.843)
+- [ ] Kaggle 제출 및 리더보드 확인
