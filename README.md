@@ -33,8 +33,18 @@ jupyter notebook titanic_analysis.ipynb
 - [x] Kaggle 제출 및 리더보드 확인
   - 1차 튜닝(GradientBoosting, `max_depth=4`, `n_estimators=200`): CV 0.843 → **LB 0.7488** — CV·LB 갭이 커서 과적합으로 판단
   - 홀드아웃 검증 추가 + 보수적 그리드로 재튜닝(`max_depth=2`, `n_estimators=50`, `subsample=1.0`): CV 0.837 / 홀드아웃 0.793 → **LB 0.78229**로 개선
+- [x] LogisticRegression / RandomForest / GradientBoosting 모두 동일하게 홀드아웃 검증
+
+  | 모델 | Train-CV | 홀드아웃 | 갭 |
+  |---|---|---|---|
+  | LogisticRegression | 0.8287 | **0.8212** | 0.0075 |
+  | RandomForest | 0.8372 | 0.8101 | 0.0271 |
+  | GradientBoosting | 0.8371 | 0.7933 | 0.0438 |
+
+  CV만 보면 트리 계열이 근소 우위였지만 홀드아웃 기준으로는 LogisticRegression(`C=0.1`)이 가장 높고 갭도 가장 작아 최종 모델로 선택 (`submission.csv` 갱신)
 
 ## 배운 점
 
 - `GridSearchCV`의 `best_score_`는 여러 파라미터 조합 중 최고값을 고르는 과정에서 낙관적으로 부풀려질 수 있다. 작은 데이터셋(891행)에서는 특히 CV 점수와 실제 리더보드 점수 사이 갭이 커질 수 있으므로, 튜닝에 쓰지 않은 홀드아웃 세트로 별도 검증하는 게 도움이 된다.
 - 트리 모델은 깊이(`max_depth`)와 estimator 수를 줄이는 것만으로도 과적합을 크게 줄일 수 있었다.
+- 이 데이터 규모(891행)에서는 단순한 LogisticRegression이 트리 앙상블보다 CV-홀드아웃 갭이 작고 일반화가 더 잘 됐다. 모델을 CV 점수만으로 고르지 말고 홀드아웃/실제 제출 결과까지 함께 봐야 한다.
