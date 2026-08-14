@@ -2,6 +2,8 @@
 
 Kaggle 입문 대회인 [Titanic: Machine Learning from Disaster](https://www.kaggle.com/c/titanic)를 분석하는 프로젝트.
 
+전처리·EDA·모델링 전 과정을 그래프와 함께 정리한 보고서는 [`REPORT.md`](REPORT.md)에서 볼 수 있습니다.
+
 ## 데이터 받기
 
 대회 규칙상 데이터는 저장소에 포함하지 않았습니다. 아래 방법으로 받아서 `data/` 폴더에 넣어주세요.
