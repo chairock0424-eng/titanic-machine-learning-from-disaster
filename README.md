@@ -19,3 +19,14 @@ python -c "import kagglehub; path = kagglehub.competition_download('titanic'); p
 pip install pandas numpy matplotlib seaborn scikit-learn jupyter
 jupyter notebook titanic_analysis.ipynb
 ```
+
+## 진행 현황
+
+- [x] 데이터 로드 및 중복/결측치 확인
+- [x] 결측치 처리 (`Age`: Pclass·Sex 그룹 median, `Embarked`: 최빈값, `Cabin`: `HasCabin` 이진 피처, `Fare`: Pclass 그룹 median)
+- [x] 이상치 확인 (IQR 기준) — 실제 생존 신호로 판단되어 제거하지 않음
+- [x] 컬럼별 생존 분포 EDA (범주형 생존율, 연속형 분포 비교)
+- [x] 파생 변수 및 상호작용 탐색 (`Title`, `FamilySize`/`IsAlone`, `Pclass` x `Sex`, 상관관계 히트맵)
+- [x] EDA 결과를 반영한 파생 변수 생성 (`IsChild`, `FamilySizeGroup`, `FarePerPerson`, `Pclass_Sex`)
+- [ ] 인코딩 및 baseline 모델링
+- [ ] 모델 검증 및 제출
